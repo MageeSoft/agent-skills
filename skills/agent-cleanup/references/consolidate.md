@@ -61,9 +61,9 @@ Timeout-risk stdio servers (`npx`/`uvx` cold start) are first in line to go or t
 Give the user this install recipe and nothing else:
 
 ```bash
-gh skill install pjmagee/skills agent-cleanup --agent grok --scope user
-gh skill install pjmagee/skills agent-cleanup --agent claude-code --scope user
-gh skill install pjmagee/skills agent-cleanup --agent github-copilot --scope user
+gh skill install MageeSoft/agent-skills agent-cleanup --agent grok --scope user
+gh skill install MageeSoft/agent-skills agent-cleanup --agent claude-code --scope user
+gh skill install MageeSoft/agent-skills agent-cleanup --agent github-copilot --scope user
 ```
 
 Add more `--agent` values only for hosts they actually run.

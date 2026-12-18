@@ -5,7 +5,7 @@ license: MIT
 compatibility: Any Agent Skills host with filesystem and shell access. Python 3.9+ recommended for bundled scripts.
 metadata:
   author: pjmagee
-  homepage: https://github.com/pjmagee/skills
+  homepage: https://github.com/MageeSoft/agent-skills
 ---
 
 # Agent cleanup

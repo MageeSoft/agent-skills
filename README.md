@@ -32,11 +32,21 @@ needs them. Use `skill-sync` (below) rather than installing by hand.
 are really installed on a machine and runs `gh skill install` once per host. It skips a host that
 already reads another host's folder (Grok reads `~/.claude/skills`), so nothing loads twice.
 
+Only a signed-in `gh` is needed (no Python, no `jq`):
+
 ```bash
-# one machine (dry run, then apply)
-gh api repos/MageeSoft/agent-skills/contents/skills/skill-sync/scripts/sync.py \
-  -H "Accept: application/vnd.github.raw" > /tmp/sync.py
-python3 /tmp/sync.py && python3 /tmp/sync.py --apply
+# macOS / Linux (dry run, then apply)
+gh api repos/MageeSoft/agent-skills/contents/skills/skill-sync/scripts/sync.sh \
+  -H "Accept: application/vnd.github.raw" > /tmp/sync.sh
+sh /tmp/sync.sh && sh /tmp/sync.sh --apply
+```
+
+```powershell
+# Windows (pwsh or Windows PowerShell)
+gh api repos/MageeSoft/agent-skills/contents/skills/skill-sync/scripts/sync.ps1 `
+  -H "Accept: application/vnd.github.raw" > $env:TEMP\sync.ps1
+pwsh -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\sync.ps1
+pwsh -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\sync.ps1 -Apply
 ```
 
 In T3 Code, tell any agent **"sync my skills on all machines"**. It sends one small task to each
@@ -65,17 +75,17 @@ This skill treats that as one cleanup problem.
 
 ```bash
 # Grok
-gh skill install pjmagee/skills agent-cleanup --agent grok --scope user
+gh skill install MageeSoft/agent-skills agent-cleanup --agent grok --scope user
 
 # Claude Code
-gh skill install pjmagee/skills agent-cleanup --agent claude-code --scope user
+gh skill install MageeSoft/agent-skills agent-cleanup --agent claude-code --scope user
 
 # GitHub Copilot
-gh skill install pjmagee/skills agent-cleanup --agent github-copilot --scope user
+gh skill install MageeSoft/agent-skills agent-cleanup --agent github-copilot --scope user
 
 # Shared path used by Cursor, Codex, Gemini CLI, Amp, Cline, OpenCode, Warp (project)
 # and several user-scope hosts via ~/.agents/skills
-gh skill install pjmagee/skills agent-cleanup --agent universal --scope user
+gh skill install MageeSoft/agent-skills agent-cleanup --agent universal --scope user
 ```
 
 Then, in the agent:
@@ -113,7 +123,7 @@ skills/agent-cleanup/
   scripts/mcp_probe.py     # classify MCP health from that JSON
 skills/skill-sync/
   SKILL.md                 # per-machine and all-machines sync procedure
-  scripts/sync.py          # detect hosts -> gh skill install, prune duplicates
+  scripts/sync.sh, sync.ps1  # detect hosts -> gh skill install, prune duplicates (macOS/Linux, Windows)
 skillset.json              # which skills every machine gets
 skills/team-lead/
   SKILL.md                 # orchestrator procedure

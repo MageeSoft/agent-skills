@@ -2,7 +2,7 @@
 name: skill-sync
 description: Keep the same set of Agent Skills installed for every coding-agent host (Claude Code, Grok, Codex, Cursor, Gemini/Antigravity, OpenCode, Kiro, Pi, Copilot) on this machine and on every machine linked in T3 Code, from one skillset.json manifest. Use when the user says "sync my skills", "install skills on all machines", "skills missing on <machine>", sets up a new machine, or after editing skillset.json.
 license: MIT
-compatibility: Needs GitHub CLI (`gh`, signed in, with `gh skill`) and Python 3.9+. Cross-machine rollout needs T3 Code's MCP tools.
+compatibility: Needs only GitHub CLI (`gh`, signed in, with `gh skill`) plus the system shell (POSIX sh on macOS/Linux, PowerShell on Windows). Cross-machine rollout needs T3 Code's MCP tools.
 metadata:
   author: pjmagee
   homepage: https://github.com/MageeSoft/agent-skills
@@ -27,12 +27,19 @@ that one command per machine, and one T3 rollout for all of them.
 ## On this machine
 
 ```bash
-python scripts/sync.py            # dry run: hosts found, installs, skips, prunes
-python scripts/sync.py --apply    # do it
+sh scripts/sync.sh                # macOS/Linux dry run: hosts found, installs, skips, prunes
+sh scripts/sync.sh --apply        # do it
 ```
 
-Run from this skill's folder (`python3` on macOS/Linux). `--manifest <file>` tests a local
-skillset.json. Show the user the dry-run plan before the first `--apply` on a machine. Later
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/sync.ps1           # Windows dry run
+pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/sync.ps1 -Apply    # do it
+```
+
+Run from this skill's folder. On Windows without PowerShell 7, use `powershell` in place of
+`pwsh`. Both scripts read `skillset.json` and `catalog.json` from GitHub with `gh api --jq`, so
+nothing else needs to be installed. `--ref <branch>` (`-Ref`) tests a pushed skillset.json or
+catalog change before it merges. Show the user the dry-run plan before the first `--apply` on a machine. Later
 runs that only reinstall the same skills don't need approval.
 
 A host is "found" when its config folder holds more than skill folders, so a host that is not
@@ -50,10 +57,13 @@ Codex in T3), the next sync picks it up.
    ```
    Install and run skill-sync on this machine. Do not edit any other files.
    1. Check `gh auth status`. If not signed in, stop and report: "gh not signed in".
-   2. Download the script to a new temp folder (it installs skill-sync itself, so no bootstrap
-      install is needed and no extra copy is left behind):
-      gh api repos/MageeSoft/agent-skills/contents/skills/skill-sync/scripts/sync.py -H "Accept: application/vnd.github.raw" > <tempdir>/sync.py
-   3. Run `python <tempdir>/sync.py` (python3 on macOS/Linux), then again with --apply.
+   2. Download the script for this OS to a new temp folder (it installs skill-sync itself, so
+      no bootstrap install is needed and no extra copy is left behind):
+      macOS/Linux: gh api repos/MageeSoft/agent-skills/contents/skills/skill-sync/scripts/sync.sh -H "Accept: application/vnd.github.raw" > <tempdir>/sync.sh
+      Windows:     gh api repos/MageeSoft/agent-skills/contents/skills/skill-sync/scripts/sync.ps1 -H "Accept: application/vnd.github.raw" > <tempdir>\sync.ps1
+   3. Run it, then again with --apply (-Apply on Windows):
+      macOS/Linux: sh <tempdir>/sync.sh
+      Windows:     pwsh -NoProfile -ExecutionPolicy Bypass -File <tempdir>\sync.ps1   (powershell if pwsh is missing)
    4. Report the hosts found, the install/skip/prune/warning lines, and any FAIL lines verbatim.
    ```
 
@@ -65,10 +75,8 @@ Codex in T3), the next sync picks it up.
 
 ## Troubleshooting
 
-- Per-machine prerequisites the worker can't fix for you (report them, don't install system
-  software unasked): `gh auth login` (an expired token shows as "token is invalid"); a real Python
-  on Windows (`python` may be only the Microsoft Store stub; `winget install Python.Python.3.12`);
-  on macOS, `sudo xcodebuild -license` before `/usr/bin/python3` will run.
+- Per-machine prerequisite the worker can't fix for you (report it, don't fix it unasked):
+  `gh auth login` (an expired token shows as "token is invalid").
 - T3's Grok Build provider loads user skills from `~/.claude/skills` (and `~/.cursor/skills-cursor`),
   so installing for claude-code covers it.
 
