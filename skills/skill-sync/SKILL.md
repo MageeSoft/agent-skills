@@ -42,7 +42,9 @@ Codex in T3), the next sync picks it up.
 ## On every linked machine (T3 Code)
 
 1. `t3_environment_links`: list machines; keep the reachable ones. Include this machine.
-2. For each machine, `delegate_task` with `target.environmentId`, the cheapest roster model there
+2. For each machine, `delegate_task` with `target.environmentId`, a `target.projectId` from
+   `t3_project_list({ environmentId })` on that machine (its "No project" scratch project is fine;
+   remote delegation fails without one), the cheapest roster model there
    (`orchestrator_capabilities({ environmentId })`), `role: "general"`, and this brief:
 
    ```
@@ -62,6 +64,13 @@ Codex in T3), the next sync picks it up.
    after the user agrees.
 
 ## Troubleshooting
+
+- Per-machine prerequisites the worker can't fix for you (report them, don't install system
+  software unasked): `gh auth login` (an expired token shows as "token is invalid"); a real Python
+  on Windows (`python` may be only the Microsoft Store stub; `winget install Python.Python.3.12`);
+  on macOS, `sudo xcodebuild -license` before `/usr/bin/python3` will run.
+- T3's Grok Build provider loads user skills from `~/.claude/skills` (and `~/.cursor/skills-cursor`),
+  so installing for claude-code covers it.
 
 - `gh skill` missing: update GitHub CLI (`gh skill` is in preview in recent versions).
 - A skill doesn't appear in a thread: run **Restart agent session** in T3 (skills load when a
