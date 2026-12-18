@@ -136,16 +136,21 @@ def plan(manifest: dict[str, Any], catalog: dict[str, Any]) -> dict[str, Any]:
             covered[h] = str(hit[0])
             del install[own]
 
+    # Prune copies this manifest's sources put in any known host folder that is not an
+    # install target now: hosts skipped for compat, hosts no longer installed, and shared
+    # dirs like ~/.agents/skills that a present host would read as a second copy.
     repos = {s["repo"].lower() for s in manifest["sources"]}
+    targets = set(install)
+    known = {gh_dest(agents[h]).resolve() for h in DEFAULT_HOSTS if h in agents}
     prune: list[Path] = []
-    for h, via in covered.items():
-        own = gh_dest(agents[h])
-        if own.is_dir():
-            for d in own.iterdir():
-                md = d / "SKILL.md"
-                repo = github_repo_of(md) if md.is_file() else None
-                if repo and repo.split("github.com/")[-1] in repos:
-                    prune.append(d)
+    for folder in sorted(known - targets):
+        if not folder.is_dir():
+            continue
+        for d in folder.iterdir():
+            md = d / "SKILL.md"
+            repo = github_repo_of(md) if md.is_file() else None
+            if repo and repo.split("github.com/")[-1] in repos:
+                prune.append(d)
 
     chosen = set(install)
     multi = {h: sorted(str(d) for d in reads(agents[h]) & chosen)
@@ -178,7 +183,7 @@ def apply(p: dict[str, Any]) -> int:
     if p["prune"]:
         trash = HOME / ".agents" / ".skill-sync-trash" / dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         for d in map(Path, p["prune"]):
-            target = trash / d.parent.parent.name / d.name
+            target = trash / f"{d.parent.parent.name}{d.parent.name}" / d.name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(d), str(target))
             print(f"moved duplicate {d} -> {target}")
