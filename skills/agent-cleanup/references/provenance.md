@@ -8,8 +8,8 @@ Check in this order; first match wins.
 
 | Signal | Installer |
 | --- | --- |
-| `gh skill list` includes the path, or frontmatter has `sourceURL` / `source_url` plus a git SHA/ref written by `gh skill` | `gh-skill` |
-| Parent or home has `skills-lock.json` / `.skills.json` listing the skill, or the directory is a symlink into an `npx skills` cache | `npx-skills` |
+| Frontmatter has nested `metadata.github-repo` (what `gh skill install` writes), or flat `sourceURL` / `source_url`, or `gh skill list` includes the path | `gh-skill` |
+| The skill directory is a symlink into an `npx skills` cache, or `skills-lock.json` / `.skills.json` lists the skill and nothing above matched | `npx-skills` |
 | Path is under a plugin install (`~/.claude/plugins/**`, `~/.grok/plugins/**`, `~/.copilot/installed-plugins/**`, Claude Desktop `Claude Extensions`) | `plugin` |
 | Path is `~/.claude/skills/synced/**` | `claude-ai-sync` |
 | Path matches catalog bundled globs (`~/.grok/bundled/**`) or a known shipped name | `bundled` |
@@ -18,7 +18,7 @@ Check in this order; first match wins.
 
 `npx skills` often **symlinks** several agent folders to one canonical copy. Treat the symlink group as one install. Removing one symlink is not a full uninstall; use `npx skills remove <name> --global` and then drop the lockfile entry.
 
-`gh skill` copies files (it does not symlink) and injects source metadata so `gh skill update` works. Prefer that copy as the keeper.
+`gh skill` copies files (it does not symlink) and injects nested `metadata.github-repo` so `gh skill update` works. Prefer that copy as the keeper. It also writes `~/.agents/.skill-lock.json` (`sourceType: github`). A skill name in that file is not an `npx-skills` signal.
 
 ## Plugins
 
@@ -39,7 +39,7 @@ Stale Claude plugin cache: leftover version dirs under `~/.claude/plugins/cache`
 | --- | --- |
 | Entry in `~/.claude.json` `mcpServers` or `projects.<path>.mcpServers` | `claude-cli` (user vs local) |
 | `.mcp.json` | `project-mcp` |
-| Plugin `.mcp.json` / `plugin.json` `mcpServers` | `plugin-mcp` |
+| Installed plugin `.mcp.json` or `.claude-plugin/plugin.json` `mcpServers` (not the marketplace catalog checkout) | `plugin-mcp` |
 | `~/.grok/config.toml` `[mcp_servers.*]` | `grok` |
 | `~/.copilot/mcp-config.json` | `copilot-cli` |
 | `%APPDATA%\Code\User\mcp.json` or `.vscode/mcp.json` | `vscode` |

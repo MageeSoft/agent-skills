@@ -46,6 +46,8 @@ python ${SKILL_DIR}/scripts/inventory.py --json
 
 `${SKILL_DIR}` is the directory that contains this `SKILL.md`. If Python is missing, walk `catalog.json` by hand with the same fields.
 
+`--json` includes `loads`: for each catalog agent whose config root exists, the skill names that agent would load and every path each name comes from (`skills_user`, `skills_compat`, `skills_synced`, `skills_bundled`, and user-scope shared dirs that agent lists). User, compat, and bundled roots contribute the skill folders directly inside them; `skills_synced` is walked through its id directories. A **real duplicate** is one agent loading the same name from two or more paths on one home. The same name in two agents' own folders is not one. Without `--json` the script prints a short summary of those duplicates.
+
 Also run, when the binary exists (ignore failures):
 
 ```bash
@@ -70,7 +72,7 @@ For every skill directory that contains `SKILL.md`, record:
 | Field | How |
 | --- | --- |
 | `name` | Frontmatter `name`, else directory name |
-| `path`, `home`, `host` | Path and catalog host id |
+| `path`, `home`, `host` | Path and catalog host id. User-scope shared dirs are host `shared`, with `readers` set to the catalog agents that load them. Dot-directories under a skill root (`.trash`, `.git`) are skipped |
 | `scope` | `user`, `project`, `plugin`, `bundled`, `managed`, `synced` |
 | `installer` | [references/provenance.md](references/provenance.md) |
 | `identity` | SHA-256 of `SKILL.md` bytes |
@@ -85,7 +87,7 @@ Read [references/mcp.md](references/mcp.md) before judging health.
 
 ## Phase 3 — group
 
-**Skills** group by, in order: (1) same `identity` hash, (2) same `name` plus same source repo, (3) same `name` only (possible fork — ask).
+**Skills** group by, in order: (1) same `identity` hash, (2) same `name` plus same source repo, (3) same `name` only (possible fork — ask). Use `loads[].duplicates` for the per-host view: a name that one host loads from two or more paths. The same name once in each host's own folder is not a duplicate.
 
 **MCP** group by fingerprint. The same GitHub MCP pasted into Claude, Grok, VS Code, and Copilot CLI is one service with four launchers.
 

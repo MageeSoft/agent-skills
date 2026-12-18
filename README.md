@@ -6,6 +6,7 @@ Global [Agent Skills](https://agentskills.io) that work in any coding agent:
 | --- | --- |
 | [`agent-cleanup`](#agent-cleanup) | Finds the slop: duplicate skills, leftover plugins, and MCP servers that are broken, unauthenticated, or hanging your coding agents. |
 | [`team-lead`](#team-lead) | Turns a T3 Code session on **any** provider into an orchestrator that plans, files issues, and delegates all implementation to whichever providers, models and machines you have signed in. |
+| [`skill-sync`](#skill-sync) | Installs the same skills for every agent host on every machine linked in T3 Code, from one [`skillset.json`](skillset.json), without double-loading. |
 
 ## team-lead
 
@@ -19,17 +20,28 @@ Start a T3 Code thread on any provider (Claude, Codex, Grok, Antigravity/Gemini,
 
 Optional preferences (tier order, concurrency limits, preferred machines) go in `~/.agents/team-lead/roster.md`. See [roster.example.md](skills/team-lead/references/roster.example.md).
 
-### Install for every provider T3 can run
+### Install
 
-Each harness reads skills from its own folder, so install once per host. `gh skill install` honours only the last `--agent` flag, so loop:
+Skills load from the machine that runs the agent, so every machine that might host a lead thread
+needs them. Use `skill-sync` (below) rather than installing by hand.
+
+## skill-sync
+
+[`skillset.json`](skillset.json) lists the skills every machine should have (this repo and
+[tstack](https://github.com/t3dotgg/tstack) by default). `skill-sync` finds the agent hosts that
+are really installed on a machine and runs `gh skill install` once per host. It skips a host that
+already reads another host's folder (Grok reads `~/.claude/skills`), so nothing loads twice.
 
 ```bash
-for a in claude-code grok codex antigravity gemini-cli opencode kiro-cli pi; do
-  gh skill install MageeSoft/agent-skills team-lead --agent "$a" --scope user
-done
+# one machine (dry run, then apply)
+gh api repos/MageeSoft/agent-skills/contents/skills/skill-sync/scripts/sync.py \
+  -H "Accept: application/vnd.github.raw" > /tmp/sync.py
+python3 /tmp/sync.py && python3 /tmp/sync.py --apply
 ```
 
-`codex` installs to `~/.agents/skills`, which Cline, Warp and other `universal` hosts share. Drop hosts you never run. `gh skill update --all` keeps every copy current.
+In T3 Code, tell any agent **"sync my skills on all machines"**. It sends one small task to each
+linked machine and can schedule a daily re-sync, so new agents you sign in to (Codex, Gemini, ...)
+get the skills automatically. Edit `skillset.json` to change the set for every machine.
 
 ## agent-cleanup
 
@@ -99,6 +111,10 @@ skills/agent-cleanup/
   references/*.md          # provenance, MCP health, safety, consolidate
   scripts/inventory.py     # scan -> JSON
   scripts/mcp_probe.py     # classify MCP health from that JSON
+skills/skill-sync/
+  SKILL.md                 # per-machine and all-machines sync procedure
+  scripts/sync.py          # detect hosts -> gh skill install, prune duplicates
+skillset.json              # which skills every machine gets
 skills/team-lead/
   SKILL.md                 # orchestrator procedure
   references/t3.md         # T3 Code primer: delegation, machines, issues, PRs

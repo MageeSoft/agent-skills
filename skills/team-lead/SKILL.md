@@ -92,13 +92,24 @@ State one level in every implementation brief:
 
 ### Compose with installed skills, don't duplicate them
 
-Children load their own skills. Before writing a brief, check which PR-lifecycle skills are
-installed for the child's host (your own skill list is a good proxy) and point the child at them
-by name instead of restating their steps. Known good set: tstack (`github.com/t3dotgg/tstack`):
-`full-stop` (ready-PR), `full-send` (merge), `file-pr`, `babysit-pr`, `sol-loop` / `council`
-(review), `takeover`, `modernize`, `catch-up`. If none are installed, use the inline templates in
-[references/brief-template.md](references/brief-template.md). When a `council`-style multi-model
-review is wanted, choose its reviewers from the roster, never from fixed model names.
+Children load their own skills. Before writing a brief, check which skills are installed (your own
+skill list is a good proxy; `skill-sync` keeps every machine on the same set) and point the child at
+them instead of restating their steps. If none are installed, use the inline templates in
+[references/brief-template.md](references/brief-template.md).
+
+With tstack (`github.com/t3dotgg/tstack`) installed:
+
+- Its descriptions trigger on **exact phrases**, not on the skill name. Put the phrase in the brief:
+  "full stop" (ready-PR), "full send" (merge, only if the user asked). `file-pr`, `modernize`,
+  `takeover` and `leaving-pr-comments` trigger on ordinary wording ("file a PR", "modernize").
+- **Children never watch PRs** (a T3 rule), so a child's `full stop` / `babysit-pr` ends when the PR
+  is open and current checks are handled. You watch the PR (`watch_pull_request`) and delegate fixes
+  for CI or review findings as new items. Unwatch before you hand back.
+- **Don't ask a child to run `sol-loop` or `council`.** Both spawn reviewers, and children may not
+  start subagents unless told to, and both default to fixed model names that may not be signed in.
+  Run the review rounds yourself as review items: reviewers come from the roster, use the sol-loop
+  brief format in brief-template.md, and for a council pick one flagship from each of three
+  different providers in the roster (fewer if the roster has fewer).
 
 ## 4. Verify and synthesize
 

@@ -1,0 +1,9 @@
+{
+  "$comment": "Skills every machine should have. skill-sync reads this from GitHub (MageeSoft/agent-skills, default branch) and installs each entry with gh skill for every agent host found on the machine. skills: list of names, or \"*\" for all skills in the repo.",
+  "sources": [
+    { "repo": "MageeSoft/agent-skills", "skills": "*" },
+    { "repo": "t3dotgg/tstack", "skills": "*" }
+  ],
+  "hosts": "auto",
+  "exclude_hosts": ["cursor"]
+}
