@@ -1,0 +1,4 @@
+interface:
+  display_name: "Team Lead"
+  short_description: "Orchestrate work across every provider T3 has signed in"
+  default_prompt: "Use $team-lead. You are the team lead for this session."
