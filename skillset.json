@@ -5,5 +5,5 @@
     { "repo": "t3dotgg/tstack", "skills": "*" }
   ],
   "hosts": "auto",
-  "exclude_hosts": []
+  "exclude_hosts": ["cursor"]
 }
