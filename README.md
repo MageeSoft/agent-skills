@@ -1,6 +1,37 @@
 # skills
 
-One global [Agent Skill](https://agentskills.io) that finds the slop: duplicate skills, leftover plugins, and MCP servers that are broken, unauthenticated, or hanging your coding agents.
+Global [Agent Skills](https://agentskills.io) that work in any coding agent:
+
+| Skill | What it does |
+| --- | --- |
+| [`agent-cleanup`](#agent-cleanup) | Finds the slop: duplicate skills, leftover plugins, and MCP servers that are broken, unauthenticated, or hanging your coding agents. |
+| [`team-lead`](#team-lead) | Turns a T3 Code session on **any** provider into an orchestrator that plans, files issues, and delegates all implementation to whichever providers, models and machines you have signed in. |
+
+## team-lead
+
+Start a T3 Code thread on any provider (Claude, Codex, Grok, Antigravity/Gemini, OpenCode, Kiro, Pi, ...) and say **"team lead"** or **"lead mode"**. The session then:
+
+- never implements; it plans, routes, verifies, and reports back to you;
+- builds its worker roster live from T3's `orchestrator_capabilities` on this machine and every linked machine, so a provider you sign into later is used with no edits;
+- picks model and effort per task by tier (frontier reasoning, strong builder, fast/cheap), and reviews code on a different provider from the one that wrote it;
+- files and links GitHub issues and PRs through T3;
+- records conventions it learns in the repo's `AGENTS.md` and `.agents/skills/<repo>-conventions`, where every provider reads them.
+
+Optional preferences (tier order, concurrency limits, preferred machines) go in `~/.agents/team-lead/roster.md`. See [roster.example.md](skills/team-lead/references/roster.example.md).
+
+### Install for every provider T3 can run
+
+Each harness reads skills from its own folder, so install once per host. `gh skill install` honours only the last `--agent` flag, so loop:
+
+```bash
+for a in claude-code grok codex antigravity gemini-cli opencode kiro-cli pi; do
+  gh skill install MageeSoft/agent-skills team-lead --agent "$a" --scope user
+done
+```
+
+`codex` installs to `~/.agents/skills`, which Cline, Warp and other `universal` hosts share. Drop hosts you never run. `gh skill update --all` keeps every copy current.
+
+## agent-cleanup
 
 Install it once. Tell any agent: **clean up my skills**. It inventories your machine, writes a removal plan, and deletes only what you approve.
 
@@ -68,6 +99,11 @@ skills/agent-cleanup/
   references/*.md          # provenance, MCP health, safety, consolidate
   scripts/inventory.py     # scan -> JSON
   scripts/mcp_probe.py     # classify MCP health from that JSON
+skills/team-lead/
+  SKILL.md                 # orchestrator procedure
+  references/t3.md         # T3 Code primer: delegation, machines, issues, PRs
+  references/routing.md    # tiers and how to classify unfamiliar models
+  references/*.md          # brief template, learning loop, roster example
 ```
 
 ## Run the scanner yourself
