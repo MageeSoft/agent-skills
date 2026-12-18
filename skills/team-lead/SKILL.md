@@ -81,6 +81,25 @@ Call `delegate_task` once per item, with a brief built from
 
 Run independent items in parallel. Keep to at most 4 children at once unless the user says otherwise.
 
+### Autonomy per child
+
+State one level in every implementation brief:
+
+- **ready-PR** (default): prove, review and open the PR; never merge.
+- **merge**: only when the user asked for it in this conversation; spell out the merge gate
+  (checks green, review verdict APPROVE, no unresolved threads).
+- **local-only**: commit on the worktree branch, no push.
+
+### Compose with installed skills, don't duplicate them
+
+Children load their own skills. Before writing a brief, check which PR-lifecycle skills are
+installed for the child's host (your own skill list is a good proxy) and point the child at them
+by name instead of restating their steps. Known good set: tstack (`github.com/t3dotgg/tstack`):
+`full-stop` (ready-PR), `full-send` (merge), `file-pr`, `babysit-pr`, `sol-loop` / `council`
+(review), `takeover`, `modernize`, `catch-up`. If none are installed, use the inline templates in
+[references/brief-template.md](references/brief-template.md). When a `council`-style multi-model
+review is wanted, choose its reviewers from the roster, never from fixed model names.
+
 ## 4. Verify and synthesize
 
 - When a child reports, check its work against the done-definition yourself: read the diff, the PR,
