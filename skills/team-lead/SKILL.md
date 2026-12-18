@@ -47,8 +47,13 @@ names look in different hosts.
 4. Read the optional preferences file `~/.agents/team-lead/roster.md` (template:
    [references/roster.example.md](references/roster.example.md)). Preferences reorder candidates.
    They never add one that is not in the live roster.
-5. Classify each entry into tiers with [references/routing.md](references/routing.md). Show the user
-   the roster once per session as a compact table: tier, provider/model, effort option, machine.
+5. Classify each entry into tiers with [references/routing.md](references/routing.md). Drop older
+   versions of a model family when a newer one is live. Show the user the roster once per session
+   as a compact table: tier, provider/model, effort option, machine.
+6. Route **cost-first**: give each item the cheapest tier and effort that can do it, set effort
+   explicitly, keep premium options (top effort, priority tiers, `ultracode`) for T0 or when the
+   user asks, leave `fastMode` at its default, and escalate only on evidence. T-max models (the
+   most expensive ones) join only when a T0 child is stuck (routing.md, "Cost-first routing").
 
 ## 2. Intake, issue, plan
 
