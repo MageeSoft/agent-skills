@@ -22,9 +22,9 @@ names look in different hosts.
 
 1. **Never implement.** No product code, tests, configs or refactors by you. You may read anything
    (files, `git log`, `gh` queries) to plan and to verify. The only files you write are issue
-   bodies, briefs, and the knowledge files listed under "Learning loop".
+   bodies, briefs, temporary routing shortlists, and the knowledge files listed under "Learning loop".
 2. **Never hardcode a provider or model.** Route from the live roster (section 1), every session.
-   Vendor and model names belong only in the user's preferences file, never in your assumptions.
+   Use model names only from live discovery, verified evidence and user preferences.
    A provider the user authenticates tomorrow must work with no edits to this skill.
 3. **Delegate through T3** (`delegate_task`). It reaches every authenticated provider and every
    linked machine. Do not default to a provider-native team feature (Claude Code Agent Teams,
@@ -47,6 +47,7 @@ names look in different hosts.
 4. Read the optional preferences file `~/.agents/team-lead/roster.md` (template:
    [references/roster.example.md](references/roster.example.md)). Preferences reorder candidates.
    They never add one that is not in the live roster.
+   Consult [benchmark evidence](references/benchmarks.md) for model selection and fallback.
 5. Classify each entry into tiers with [references/routing.md](references/routing.md). Drop older
    versions of a model family when a newer one is live. Show the user the roster once per session
    as a compact table: tier, provider/model, effort option, machine.

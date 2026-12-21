@@ -5,6 +5,7 @@ Global [Agent Skills](https://agentskills.io) that work in any coding agent:
 | Skill | What it does |
 | --- | --- |
 | [`agent-cleanup`](#agent-cleanup) | Finds the slop: duplicate skills, leftover plugins, and MCP servers that are broken, unauthenticated, or hanging your coding agents. |
+| [`refresh-model-benchmarks`](skills/refresh-model-benchmarks/SKILL.md) | Capture the current T3 inventory and refresh local Artificial Analysis scores on demand. |
 | [`team-lead`](#team-lead) | Turns a T3 Code session on **any** provider into an orchestrator that plans, files issues, and delegates all implementation to whichever providers, models and machines you have signed in. |
 | [`skill-sync`](#skill-sync) | Installs the same skills for every agent host on every machine linked in T3 Code, from one [`skillset.json`](skillset.json), without double-loading. |
 
@@ -17,6 +18,8 @@ Start a T3 Code thread on any provider (Claude, Codex, Grok, Antigravity/Gemini,
 - picks model and effort per task by tier (frontier reasoning, strong builder, fast/cheap), and reviews code on a different provider from the one that wrote it;
 - files and links GitHub issues and PRs through T3;
 - records conventions it learns in the repo's `AGENTS.md` and `.agents/skills/<repo>-conventions`, where every provider reads them.
+
+Run `$refresh-model-benchmarks` monthly or after changing providers. Set `AA_API_KEY` in the environment for scores. See [model selection](skills/team-lead/references/benchmarks.md).
 
 Optional preferences (tier order, concurrency limits, preferred machines) go in `~/.agents/team-lead/roster.md`. See [roster.example.md](skills/team-lead/references/roster.example.md).
 
