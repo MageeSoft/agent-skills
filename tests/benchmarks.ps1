@@ -45,6 +45,19 @@ try {
         & $refresh -Root $root
     } finally { $env:AA_API_KEY = $previousKey }
     if ((Get-Content -Raw $rank.Snapshot | ConvertFrom-Json).models.Count -ne 2) { throw 'pagination' }
+    $fixture = @{source='fixture';capturedAt=[datetimeoffset]::UtcNow.ToString('o');metrics=@{terminal='terminal test'}
+        rows=@(@{agent='A';model='m';effort='high';terminal=60;usdPerTask=2},
+               @{agent='A';model='m';effort='low';terminal=51;usdPerTask=1})}
+    $fixture | ConvertTo-Json -Depth 6 | Set-Content "$root/coding.json"
+    '[{"provider":"p","agent":"A","model":"m","effort":"low"},{"provider":"p","agent":"A","model":"m","effort":"high"},{"provider":"p","agent":"B","model":"m","effort":"high"}]' | Set-Content "$root/live.json"
+    $rank.Snapshot = "$root/coding.json"
+    $rank.Metric = 'terminal'
+    $rank.Minimum = 50
+    $choices = @(& $select @rank)
+    if ($choices.Count -ne 2 -or $choices[0].effort -ne 'low') { throw 'agent match or price order' }
+    $rank.Minimum = 55
+    if ((& $select @rank).effort -ne 'high') { throw 'effort selection' }
+    Expect-Failure { & $select @rank -MaxOutput 5 } 'Verify output price'
     'PASS'
 } finally {
     Remove-Item -LiteralPath $root -Recurse -Force

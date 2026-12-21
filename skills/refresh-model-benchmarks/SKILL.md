@@ -9,6 +9,34 @@ license: MIT
 Run on request. Keep snapshots private under ~/.agents/team-lead/benchmarks.
 Never send local rosters, code or task data to the benchmark source.
 
+## Monthly public benchmark search
+
+Run this alongside the inventory and API steps below, even without an API key.
+Search online for each live coding agent and model. Start with the
+[Artificial Analysis evaluated models table](https://artificialanalysis.ai/agents/coding-agents/comparisons/codex-vs-grok-build).
+For other agents find the corresponding public comparison. Verify each row on the
+publisher page. Never rely on search snippets or a research agent's summary alone.
+Do not send the full roster or private context. Search public product names only.
+
+Store a separate coding.json under the benchmark directory. Use this schema with
+the actual UTC timestamp, source URL, published metric versions and numeric values.
+Example only
+
+~~~json
+{"capturedAt":"2026-01-01T00:00:00Z","source":"https://example.org","attribution":"Publisher",
+ "metrics":{"index":"Coding Agent Index v2.1","frontier":"FrontierCode-AA 2.0","terminal":"Terminal-Bench 4.1","repoQA":"SWE-Atlas-QnA-AA"},
+ "rows":[{"agent":"harness","model":"live-id","effort":"high","index":50,"frontier":40,"terminal":60,"repoQA":50,"usdPerTask":1.2,"minutes":10}]}
+~~~
+
+Use a single comparable suite and version. Include a row source URL for extra pages.
+Check exact harness, model, effort and units against the live roster. Keep missing
+values null. Reject duplicates and unverified rows. Compare coverage with the prior
+snapshot. If the source fails or is incomplete preserve the last good file and report
+gaps. Validate the JSON, save snapshots/coding-<UTC>.json, then copy to coding.json.
+API refreshes must leave these files intact. Report changes and cite original links.
+
+## Inventory and API
+
 1. Call orchestrator_capabilities locally. Write temporary JSON with a providers array
    containing only providerInstanceId, canRunChildTask, omittedModels and models
    (id and effort options with id, values and default). Exclude thread and account details.
